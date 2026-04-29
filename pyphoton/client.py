@@ -27,8 +27,8 @@ class Photon:
                 osm_tag=None,
                 bbox=None
     ):
-        query_parameters = [
-            '{0}={1}'.format(k, v) for k, v in [
+        params = {
+            k: v for k, v in [
                 ("q", q),
                 ("limit", limit),
                 ("lat", lat),
@@ -36,20 +36,19 @@ class Photon:
                 ("lang", lang),
                 ("location_bias_scale", location_bias_scale),
             ] if v is not None
-        ]
+        }
         if osm_tag:
             if not isinstance(osm_tag, (list, set, tuple)):
                 osm_tag = [osm_tag]
-            for osm_tag_el in osm_tag:
-                query_parameters.append('osm_tag={0}'.format(osm_tag_el))
+            params['osm_tag'] = osm_tag
         if bbox:
             if isinstance(bbox, (list, set, tuple)):
                 bbox = ','.join(map(str, bbox))
-            query_parameters.append('bbox={0}'.format(bbox))
-        parameters_query = '&'.join(query_parameters)
-        response = requests.get("{0}/{1}/?{2}".format(
-            self._host, endpoint, parameters_query
-        ))
+            params['bbox'] = bbox
+
+        response = requests.get("{0}/{1}/".format(
+            self._host, endpoint
+        ), params=params, headers={"User-Agent": "curl/8.18.0"})
         if response.status_code != 200:
             try:
                 json_response = response.json()
