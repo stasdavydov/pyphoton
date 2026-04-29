@@ -27,9 +27,15 @@ class Photon:
                 osm_tag=None,
                 bbox=None
     ):
-        params = locals().items()
         query_parameters = [
-            '{0}={1}'.format(k, v) for k, v in params if v and k not in ('self', 'endpoint', 'osm_tag', 'bbox')
+            '{0}={1}'.format(k, v) for k, v in [
+                ("q", q),
+                ("limit", limit),
+                ("lat", lat),
+                ("lon", lon),
+                ("lang", lang),
+                ("location_bias_scale", location_bias_scale),
+            ] if v is not None
         ]
         if osm_tag:
             if not isinstance(osm_tag, (list, set, tuple)):
